@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scodix Parts Catalog</title>
+    <style>
+        :root {
+            --primary-color: #8c764d; /* Scodix catalog branding color */
+            --primary-hover: #73613e;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --danger-color: #dc3545;
+            --danger-hover: #bd2130;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 3px solid var(--primary-color);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* Admin Mode Switch styling */
+        .admin-toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .switch input { 
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        .toggle-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        /* Search Section */
+        .search-container {
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        /* Admin Management Panel (Hidden by default) */
+        .admin-panel {
+            display: none;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .admin-panel h3 {
+            margin-bottom: 15px;
+            color: #444;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input[type="text"], input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+            background: white;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        /* Buttons */
+        button {
+            cursor: pointer;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            height: 41px;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-danger {
+            background-color: transparent;
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-danger:hover {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        /* Hide specific elements conditionally */
+        .admin-only {
+            display: none;
+        }
+
+        /* Table Design */
+        .table-container {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+            font-size: 14px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background-color: #faf8f5;
+        }
+
+        .part-number {
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            color: #444;
+            background: #f0f0f0;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        /* Image Display handles */
+        .item-img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: #fff;
+        }
+
+        .placeholder-img {
+            width: 80px;
+            height: 80px;
+            background-color: #f0eadd;
+            border: 1px solid #dcd1ba;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            font-size: 10px;
+            text-align: center;
+            padding: 5px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>SCODIX</h1>
+            <div class="subtitle">Consumables / Usage Parts Catalog</div>
+        </div>
+        <!-- Admin Toggle Switch -->
+        <div class="admin-toggle-container">
+            <span class="toggle-label">Admin Control</span>
+            <label class="switch">
+                <input type="checkbox" id="adminToggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </header>
+
+    <!-- Search Bar Section -->
+    <div class="search-container">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search catalog by description or part number...">
+    </div>
+
+    <!-- Management Panel (Admin Only) -->
+    <div class="admin-panel" id="adminPanel">
+        <h3>Catalog Management</h3>
+        <form id="partForm" class="form-row">
+            <div class="form-group">
+                <label for="partDesc">Part Description</label>
+                <input type="text" id="partDesc" placeholder="e.g., Waste bottle" required>
+            </div>
+            <div class="form-group">
+                <label for="partNum">Part Number</label>
+                <input type="text" id="partNum" placeholder="e.g., HBT-0003-01" required>
+            </div>
+            <div class="form-group">
+                <label for="partImg">Part Image (Optional)</label>
+                <input type="file" id="partImg" accept="image/*">
+            </div>
+            <button type="submit" class="btn-primary">Add Item</button>
+        </form>
+    </div>
+
+    <!-- Catalog Table -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 45%;">Description</th>
+                    <th style="width: 25%;">Part Number</th>
+                    <th style="width: 20%;">Visual Reference</th>
+                    <th class="admin-only actions-header" style="width: 10%; text-align: center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="catalogBody">
+                <!-- Items populated dynamically -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // System configurations
+    const ADMIN_PASSWORD = "scodix2026";
+    let isAdminActive = false;
+
+    // Standard starting dataset from original image doc
+    let initialParts = [
+        { desc: "Clean room wipers, 100% polyester, 150 pack", num: "HGL-0004-01", img: "" },
+        { desc: "Blue Nitril Gloves, XL (12-1337), 100 Units Box", num: "HGL-0002-01", img: "" },
+        { desc: "Blue Nitril Gloves - Large (12-1335), 100 Units Box", num: "HGL-0003-01", img: "" },
+        { desc: "Ultra liquid pump pipe (for Ultra and Ultra Pro only)", num: "KIT-0112-01", img: "" },
+        { desc: "Waste bottle", num: "HBT-0003-01", img: "" },
+        { desc: "TSM13010-10-001-OIL (for Foil Station rewind/unwind felt shafts)", num: "SA0901200UL", img: "" },
+        { desc: "ELKALUB Chain and sliding spray FLC 1010/1012 P – Pumpspray *For Ultra feeder\\stacker chains pallets", num: "MGL-00091-01", img: "" }
+    ];
+
+    // Load saved localStorage catalog data or fallback to baseline items
+    let catalog = JSON.parse(localStorage.getItem('scodixCatalogWithImages')) || initialParts;
+
+    const catalogBody = document.getElementById('catalogBody');
+    const partForm = document.getElementById('partForm');
+    const searchInput = document.getElementById('searchInput');
+    const adminToggle = document.getElementById('adminToggle');
+    const adminPanel = document.getElementById('adminPanel');
+
+    // Handle Admin Mode Authorization Switch Logic
+    adminToggle.addEventListener('change', function() {
+        if (this.checked) {
+            const passwordCheck = prompt("Enter Admin Password to enable catalog management features:");
+            if (passwordCheck === ADMIN_PASSWORD) {
+                isAdminActive = true;
+                adminPanel.style.display = "block";
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'table-cell');
+            } else {
+                alert("Incorrect Password. Access Denied.");
+                this.checked = false;
+                isAdminActive = false;
+            }
+        } else {
+            isAdminActive = false;
+            adminPanel.style.display = "none";
+            document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+        }
+        renderCatalog(searchInput.value);
+    });
+
+    // Master Render Function supporting filtered search terms
+    function renderCatalog(searchTerm = '') {
+        catalogBody.innerHTML = '';
+        
+        const cleanSearch = searchTerm.toLowerCase().trim();
+
+        // Control header dynamic visibility 
+        const actionsHeader = document.querySelector('.actions-header');
+        if (actionsHeader) {
+            actionsHeader.style.display = isAdminActive ? 'table-cell' : 'none';
+        }
+
+        catalog.forEach((item, originalIndex) => {
+            // Filter match check
+            const matchesDesc = item.desc.toLowerCase().includes(cleanSearch);
+            const matchesNum = item.num.toLowerCase().includes(cleanSearch);
+            
+            if (cleanSearch && !matchesDesc && !matchesNum) {
+                return; // Skip if it doesn't match search
+            }
+
+            const row = document.createElement('tr');
+            
+            // Image template routing choice
+            let imageDisplayHtml = `<div class="placeholder-img">${item.num}</div>`;
+            if (item.img) {
+                imageDisplayHtml = `<img src="${item.img}" class="item-img" alt="Part Image">`;
+            }
+            
+            row.innerHTML = `
+                <td>${item.desc}</td>
+                <td><span class="part-number">${item.num}</span></td>
+                <td>${imageDisplayHtml}</td>
+                <td class="admin-only" style="text-align: center; display: ${isAdminActive ? 'table-cell' : 'none'};">
+                    <button class="btn-danger" onclick="removeItem(${originalIndex})">Delete</button>
+                </td>
+            `;
+            
+            catalogBody.appendChild(row);
+        });
+
+        // Sync structure changes straight to local storage
+        localStorage.setItem('scodixCatalogWithImages', JSON.stringify(catalog));
+    }
+
+    // Input monitoring configuration for realtime search
+    searchInput.addEventListener('input', function(e) {
+        renderCatalog(e.target.value);
+    });
+
+    // Form Submission Controller with Image Base64 Compiler conversion 
+    partForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const newDesc = document.getElementById('partDesc').value;
+        const newNum = document.getElementById('partNum').value;
+        const imgFile = document.getElementById('partImg').files[0];
+
+        if (imgFile) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                // Image uploaded conversion complete
+                catalog.push({ desc: newDesc, num: newNum, img: event.target.result });
+                postAddCleanup();
+            };
+            reader.readAsDataURL(imgFile);
+        } else {
+            // Fallback process without upload
+            catalog.push({ desc: newDesc, num: newNum, img: "" });
+            postAddCleanup();
+        }
+    });
+
+    function postAddCleanup() {
+        renderCatalog(searchInput.value);
+        partForm.reset();
+    }
+
+    // Item Deletion Execution pipeline
+    window.removeItem = function(index) {
+        if(confirm("Are you sure you want to remove this item from the catalog?")) {
+            catalog.splice(index, 1);
+            renderCatalog(searchInput.value);
+        }
+    }
+
+    // Initial table initialization script execution
+    renderCatalog();
+</script>
+
+</body>
+</html>
